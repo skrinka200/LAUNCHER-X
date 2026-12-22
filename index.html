@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="cs">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no"><meta name="theme-color" content="#101112">
+  <meta name="description" content="Minimalistický osobní mobilní launcher."><link rel="manifest" href="manifest.json"><link rel="icon" href="icon.svg"><link rel="stylesheet" href="style.css">
+  <title>MONO — osobní launcher</title>
+</head>
+<body>
+  <div class="status"><span id="status-time">9:41</span><span>●●●　◉　▰</span></div>
+  <main id="app">
+    <section class="lock screen active" aria-label="Odemknout">
+      <div class="lock-top"><span class="eyebrow">PONDĚLÍ · 22. PROSINCE</span><span class="weather">☼　18°</span></div>
+      <div class="lock-center"><div class="lock-time" id="clock">09:41</div><div class="lock-date" id="date">Pondělí, 22. prosince</div></div>
+      <div class="unlock-wrap"><div class="unlock-hint">Přejetím nahoru odemkni</div><button class="unlock" id="unlock" aria-label="Odemknout přejetím nahoru"><span>↑</span></button><div class="dots">● ○ ○</div></div>
+    </section>
+    <section class="home screen" aria-label="Launcher">
+      <header class="topline"><span class="eyebrow">MONDAY, DEC 22</span><button class="round" data-page="4" aria-label="Nastavení">☷</button></header>
+      <div class="greeting">Klidný den<span>.</span></div><div class="home-clock" id="home-clock">09:41</div>
+      <div class="widget-row"><article class="widget weather-card"><span class="eyebrow">POČASÍ</span><div class="weather-main">☼ <b>18°</b></div><span class="muted">Jasno · Praha</span></article><article class="widget agenda"><span class="eyebrow">DNES</span><strong>Nic naplánováno</strong><span class="muted">Den je jen tvůj.</span></article></div>
+      <div class="section-label">OBLÍBENÉ</div><div class="app-grid">
+        <button class="app-icon" data-page="2"><i>◷</i><span>Kalendář</span></button><button class="app-icon" data-page="3"><i>✎</i><span>Poznámky</span></button><button class="app-icon" data-page="1"><i>◉</i><span>Notifikace</span></button><button class="app-icon" data-page="5"><i>↗</i><span>Crypto</span></button><button class="app-icon" data-page="4"><i>⌘</i><span>Aplikace</span></button><button class="app-icon" data-page="6"><i>＋</i><span>Widgety</span></button>
+      </div>
+      <div class="dock"><button data-page="1">◉<small>Zprávy</small></button><button data-page="2">◷<small>Kalendář</small></button><button data-page="3">✎<small>Poznámky</small></button><button data-page="5">↗<small>Crypto</small></button></div>
+      <div class="page-indicator"><span class="active-dot"></span><span></span><span></span><span></span><span></span><span></span></div>
+    </section>
+    <section class="screen panel" data-name="Oznámení"><header><button class="back">‹</button><div><div class="eyebrow">PŘEHLED</div><h1>Oznámení</h1></div><span class="header-date">DNES</span></header><div class="empty-card"><div class="big-symbol">◉</div><h2>Všechno v klidu</h2><p>Žádná nová oznámení. Užij si soustředění.</p></div><div class="section-label">DŘÍVE</div><article class="list-card"><span class="bubble">◷</span><div><strong>Tvůj den začíná</strong><p>V kalendáři zatím nic nemáš.</p><small>před chvílí</small></div></article></section>
+    <section class="screen panel" data-name="Kalendář"><header><button class="back">‹</button><div><div class="eyebrow">PLÁNOVÁNÍ</div><h1>Kalendář</h1></div><button class="round" id="add-event">＋</button></header><div class="month"><button id="prev-month">‹</button><strong id="month-label"></strong><button id="next-month">›</button></div><div class="calendar-grid" id="calendar"></div><div class="section-label">PROGRAM</div><div id="events"><div class="empty-inline">Vyber den a přidej si událost.</div></div></section>
+    <section class="screen panel" data-name="Poznámky"><header><button class="back">‹</button><div><div class="eyebrow">MYŠLENKY</div><h1>Poznámky</h1></div><button class="round" id="new-note">＋</button></header><textarea id="note" placeholder="Napiš si, co máš na mysli…" aria-label="Poznámky"></textarea><div class="save-line"><span id="save-status">Ukládá se automaticky</span><span id="char-count">0 znaků</span></div><div class="section-label">ÚKOLY</div><form id="todo-form"><input id="todo-input" placeholder="Přidat úkol…"><button>＋</button></form><div id="todos"></div></section>
+    <section class="screen panel" data-name="Aplikace"><header><button class="back">‹</button><div><div class="eyebrow">TVŮJ PROSTOR</div><h1>Aplikace</h1></div></header><div class="app-grid app-grid-panel"><button class="app-icon" data-page="2"><i>◷</i><span>Kalendář</span></button><button class="app-icon" data-page="3"><i>✎</i><span>Poznámky</span></button><button class="app-icon" data-page="1"><i>◉</i><span>Oznámení</span></button><button class="app-icon" data-page="5"><i>↗</i><span>Crypto</span></button></div><div class="section-label">NASTAVENÍ</div><div class="list-card"><span class="bubble">◐</span><div><strong>Minimalistický režim</strong><p>Víc prostoru pro to podstatné.</p></div><span class="toggle">●</span></div><div class="list-card"><span class="bubble">⌖</span><div><strong>Vzhled</strong><p>Uhlová černá · jemné linky</p></div><span>›</span></div></section>
+    <section class="screen panel" data-name="Crypto"><header><button class="back">‹</button><div><div class="eyebrow">TRHY · DEMO DATA</div><h1>Crypto</h1></div><span class="live-dot">●</span></header><article class="portfolio"><span class="eyebrow">SLEDOVANÉ AKTIVA</span><div class="portfolio-value">Tržní přehled</div><span class="muted">Ukázkové hodnoty · bez investičního doporučení</span></article><div id="coins"></div><div class="footnote">Ceny jsou orientační ukázková data. Pro živé kurzy je potřeba připojení k API.</div></section>
+    <section class="screen panel" data-name="Widgety"><header><button class="back">‹</button><div><div class="eyebrow">PŘIZPŮSOBENÍ</div><h1>Widgety</h1></div></header><div class="widget-preview"><span class="eyebrow">MONDAY · DEC 22</span><strong id="widget-time">09:41</strong><span class="muted">Jasno · Praha · 18°</span></div><div class="section-label">VZHLED</div><div class="list-card"><span class="bubble">◐</span><div><strong>Černá noc</strong><p>Jemné obrysy a tlumený kontrast</p></div><span class="check">✓</span></div><button class="wide-button" id="install">Přidat na plochu</button></section>
+  </main>
+  <nav class="bottom-nav" aria-label="Stránky"><button data-page="1">◉</button><button data-page="2">◷</button><button data-page="0" class="nav-home">○</button><button data-page="3">✎</button><button data-page="5">↗</button></nav>
+  <div class="toast" id="toast"></div><script src="app.js"></script>
+</body></html>
