@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>Launcher</title>
+<meta name="theme-color" content="#0b1020">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="wall"></div>
+
+<main id="pages">
+  <section class="page" data-name="Domů">
+    <div class="clock"><div class="time"></div><div class="date"></div></div>
+    <div id="greet" class="muted center"></div>
+    <form id="search" class="glass row"><input type="search" placeholder="Hledat na webu…" enterkeyhint="search"></form>
+    <button id="nextEvent" class="glass card"></button>
+    <button id="miniCrypto" class="glass card"></button>
+    <div id="dock" class="glass"></div>
+  </section>
+
+  <section class="page" data-name="Aplikace">
+    <header><h1>Aplikace</h1><button class="btn" id="addApp">+ Přidat</button></header>
+    <div id="apps" class="grid"></div>
+    <p class="muted small center">Podržením ikony ji upravíš.</p>
+  </section>
+
+  <section class="page" data-name="Kalendář">
+    <header><h1>Kalendář</h1><button class="btn" id="addEvent">+ Událost</button></header>
+    <div class="glass card">
+      <div class="row between"><button class="btn ghost" id="prevM">‹</button><b id="monthName"></b><button class="btn ghost" id="nextM">›</button></div>
+      <div id="cal"></div>
+    </div>
+    <div id="events"></div>
+  </section>
+
+  <section class="page" data-name="Poznámky">
+    <header><h1>Poznámky</h1><button class="btn" id="addNote">+ Nová</button></header>
+    <div id="notes"></div>
+  </section>
+
+  <section class="page" data-name="Oznámení">
+    <header><h1>Oznámení</h1><button class="btn ghost" id="clearNotif">Smazat</button></header>
+    <button class="btn wide" id="allowNotif">Povolit systémová upozornění</button>
+    <div id="notifs"></div>
+  </section>
+
+  <section class="page" data-name="Crypto">
+    <header><h1>Crypto</h1><div class="row"><select id="cur"><option>CZK</option><option>EUR</option><option>USD</option></select><button class="btn" id="refresh">⟳</button></div></header>
+    <div id="status" class="muted small"></div>
+    <div id="coins"></div>
+    <button class="btn wide" id="addCoin">+ Přidat minci</button>
+    <p class="muted small center">Data: CoinGecko</p>
+  </section>
+</main>
+
+<nav id="dots"></nav>
+<button id="gear" aria-label="Nastavení">⚙</button>
+
+<div id="lock">
+  <div class="clock"><div class="time"></div><div class="date"></div></div>
+  <div id="lockInfo" class="muted center"></div>
+  <button id="unlockHint"><span>⌃</span>Přejeď nahoru pro odemknutí</button>
+</div>
+
+<dialog id="dlg"><form method="dialog" id="dlgForm"></form></dialog>
+<script src="app.js"></script>
+</body>
+</html>
