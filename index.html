@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <title>Launcher</title>
-<meta name="theme-color" content="#0b1020">
+<meta name="theme-color" content="#121315">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -62,12 +62,19 @@
 </main>
 
 <nav id="dots"></nav>
-<button id="gear" aria-label="Nastavení">⚙</button>
+<button id="gear" aria-label="Nastavení"><svg class="ico" viewBox="0 0 24 24"><path d="M4 7h9m4 0h3M4 12h3m4 0h9M4 17h11m4 0h1"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="17" r="2"/></svg></button>
 
 <div id="lock">
-  <div class="clock"><div class="time"></div><div class="date"></div></div>
-  <div id="lockInfo" class="muted center"></div>
-  <button id="unlockHint"><span>⌃</span>Přejeď nahoru pro odemknutí</button>
+  <div id="lockCard">
+    <div class="clock"><div class="time"></div><div class="date"></div></div>
+    <div class="welcome">
+      <span>Vítej</span>
+      <svg class="logo" viewBox="0 0 80 80" aria-hidden="true"><defs><linearGradient id="metal" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fafafa"/><stop offset="1" stop-color="#6e6f74"/></linearGradient></defs><g fill="url(#metal)"><circle cx="22" cy="22" r="17"/><rect x="43" y="5" width="32" height="32" rx="9"/><rect x="5" y="43" width="70" height="32" rx="16"/></g></svg>
+      <b>Launcher</b>
+    </div>
+    <div id="lockInfo" class="muted center small"></div>
+  </div>
+  <div id="slider"><small>nebo nahoru</small><button id="knob">Odemknout <span>›››</span></button></div>
 </div>
 
 <dialog id="dlg"><form method="dialog" id="dlgForm"></form></dialog>

@@ -24,6 +24,22 @@ const state = {
 const save = k => store.set(k, state[k]);
 const ymd = d => `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
 
+const svg = d => `<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`;
+// Výchozí emoji se kreslí jako čárové ikony, vlastní emoji se zobrazí černobíle.
+const ICONS = {
+  '📞': 'M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A15 15 0 0 1 3 6a2 2 0 0 1 2-2',
+  '✉️': 'M4 5h16v11H9l-5 4V5M8 9h8M8 12h5',
+  '📧': 'M3 6h18v12H3zM3 7l9 7 9-7',
+  '🗺️': 'M12 21s7-6 7-11a7 7 0 0 0-14 0c0 5 7 11 7 11M12 12a2 2 0 1 0 0-4 2 2 0 0 0 0 4',
+  '▶️': 'M3 5h18v14H3zM10 9l5 3-5 3z',
+  '💬': 'M21 12a9 9 0 0 1-13 8l-5 1 1.5-4.5A9 9 0 1 1 21 12',
+  '🎵': 'M9 18V5l11-2v13M9 18a3 3 0 1 1-6 0 3 3 0 0 1 6 0M20 16a3 3 0 1 1-6 0 3 3 0 0 1 6 0',
+  '🔎': 'M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14M16 16l5 5'
+};
+const PENCIL = 'M4 20l1-4L16 5l3 3L8 19l-4 1M14 7l3 3';
+const PICTURE = 'M4 4h16v16H4zM4 17l5-5 4 4 3-3 4 4M9 9h.01';
+const COINS = 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18M9 8h4a2 2 0 0 1 0 4H9h5a2 2 0 0 1 0 4H9V8M11 6v2M11 16v2';
+
 /* ---------- dialog ---------- */
 function dialog(title, fields, { onSave, onDelete, extra = '' } = {}) {
   const f = $('#dlgForm');
@@ -54,20 +70,36 @@ let startY = null, dy = 0, hiddenAt = 0;
 function setLocked(on) {
   lock.classList.add('anim');
   lock.classList.toggle('gone', on === false);
-  lock.style.transform = ''; lock.style.opacity = '';
+  lock.style.transform = '';
+  if (on) $('#knob').style.transform = '';
   $('#pages').inert = on; $('#gear').inert = on; $('#dots').inert = on;
 }
-lock.addEventListener('pointerdown', e => { startY = e.clientY; dy = 0; lock.classList.remove('anim'); lock.setPointerCapture(e.pointerId); });
+// Odemyká se posuvníkem doprava nebo přejetím nahoru.
+const knob = $('#knob'), slider = $('#slider');
+const maxSlide = () => slider.clientWidth - knob.offsetWidth - 10;
+let startX = 0, dx = 0, onKnob = false;
+lock.addEventListener('pointerdown', e => {
+  startX = e.clientX; startY = e.clientY; dx = dy = 0; onKnob = knob.contains(e.target);
+  lock.classList.remove('anim'); knob.style.transition = ''; lock.setPointerCapture(e.pointerId);
+});
 lock.addEventListener('pointermove', e => {
   if (startY === null) return;
+  if (onKnob) { dx = Math.max(0, Math.min(maxSlide(), e.clientX - startX)); knob.style.transform = `translateX(${dx}px)`; }
   dy = Math.min(0, e.clientY - startY);
+  if (dx > -dy) return void (lock.style.transform = '');
   lock.style.transform = `translateY(${dy}px)`;
-  lock.style.opacity = 1 + dy / innerHeight;
 });
-const endSwipe = () => { if (startY === null) return; startY = null; setLocked(!(dy < -innerHeight * .2)); dy = 0; };
+const endSwipe = e => {
+  if (startY === null) return;
+  startY = null;
+  const open = e.type === 'pointerup' && ((onKnob && dx > maxSlide() * .7) || (-dy > dx && -dy > innerHeight * .2));
+  setLocked(!open);
+  if (!open) { knob.style.transition = 'transform .25s'; knob.style.transform = ''; }
+  dx = dy = 0;
+};
 lock.addEventListener('pointerup', endSwipe);
 lock.addEventListener('pointercancel', endSwipe);
-$('#unlockHint').addEventListener('keydown', e => { if (e.key === 'Enter') setLocked(false); });
+knob.addEventListener('keydown', e => { if (e.key === 'Enter') setLocked(false); });
 document.addEventListener('visibilitychange', () => {
   if (document.hidden) hiddenAt = Date.now();
   else { if (state.settings.lock && hiddenAt && Date.now() - hiddenAt > 30000) setLocked(true); tick(); loadMarket(); }
@@ -108,7 +140,7 @@ function editApp(a) {
 function appButton(a) {
   const b = document.createElement('button');
   b.className = 'app';
-  b.innerHTML = `<i>${esc(a.icon)}</i><span>${esc(a.name)}</span>`;
+  b.innerHTML = `<i>${ICONS[a.icon] ? svg(ICONS[a.icon]) : `<b>${esc(a.icon)}</b>`}</i><span>${esc(a.name)}</span>`;
   let timer, long = false, x = 0, y = 0;
   const cancel = () => clearTimeout(timer);
   b.onpointerdown = e => { long = false; x = e.clientX; y = e.clientY; timer = setTimeout(() => { long = true; editApp(a); }, 550); };
@@ -294,59 +326,43 @@ $('#addCoin').onclick = () => dialog('Přidat minci', [{ name: 'id', label: 'ID 
   onSave: v => { const id = v.id.trim().toLowerCase(); if (id && !state.coins.includes(id)) { state.coins.push(id); save('coins'); loadMarket(true); } }
 });
 
-/* ---------- vzhled: barvy z obrázku ---------- */
+/* ---------- tapeta ---------- */
 function applyTheme() {
-  const t = store.get('theme', null), root = document.documentElement.style;
-  ['bg1','bg2','accent'].forEach(k => t ? root.setProperty('--' + k, t[k]) : root.removeProperty('--' + k));
   const wp = store.get('wallpaper', null);
-  $('#wall').style.backgroundImage = wp ? `linear-gradient(#0005,#0008),url("${wp}")` : '';
-  $('meta[name=theme-color]').content = t?.bg1 || '#0b1020';
+  $('#wall').style.backgroundImage = wp ? `linear-gradient(#000a,#000c),url("${wp}")` : '';
 }
-function rgbToHsl(r, g, b) {
-  r /= 255; g /= 255; b /= 255;
-  const max = Math.max(r, g, b), min = Math.min(r, g, b), d = max - min, l = (max + min) / 2;
-  if (!d) return [0, 0, l];
-  const h = max === r ? (g - b) / d + (g < b ? 6 : 0) : max === g ? (b - r) / d + 2 : (r - g) / d + 4;
-  return [h * 60, d / (1 - Math.abs(2 * l - 1)), l];
-}
-async function themeFromImage(file) {
+async function setWallpaper(file) {
   const img = await createImageBitmap(file);
   const scale = Math.min(1, 1280 / Math.max(img.width, img.height));
   const c = document.createElement('canvas');
   c.width = img.width * scale; c.height = img.height * scale;
-  const ctx = c.getContext('2d');
-  ctx.drawImage(img, 0, 0, c.width, c.height);
-  const wall = c.toDataURL('image/jpeg', .8);
-  const small = document.createElement('canvas'); small.width = small.height = 48;
-  const s = small.getContext('2d'); s.drawImage(img, 0, 0, 48, 48);
-  const data = s.getImageData(0, 0, 48, 48).data;
-  const hues = Array.from({ length: 12 }, () => ({ w: 0, h: 0, s: 0 }));
-  for (let i = 0; i < data.length; i += 4) {
-    const [h, sat, l] = rgbToHsl(data[i], data[i+1], data[i+2]);
-    const w = sat * (1 - Math.abs(2 * l - 1));
-    if (w < .08) continue;
-    const bin = hues[Math.floor(h / 30) % 12];
-    bin.w += w; bin.h += h * w; bin.s += sat * w;
-  }
-  const top = hues.filter(x => x.w).sort((a, b) => b.w - a.w);
-  const hsl = (x, sat, l) => `hsl(${x ? Math.round(x.h / x.w) : 230} ${x ? sat : 8}% ${l}%)`;
-  if (store.set('wallpaper', wall)) store.set('theme', { bg1: hsl(top[0], 40, 8), bg2: hsl(top[1] || top[0], 55, 25), accent: hsl(top[0], 75, 55) });
+  c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+  store.set('wallpaper', c.toDataURL('image/jpeg', .8));
   applyTheme();
 }
 
 /* ---------- nastavení ---------- */
-const KEYS = ['apps','events','notes','notifs','coins','alerts','cur','settings','theme','wallpaper'];
+const KEYS = ['apps','events','notes','notifs','coins','alerts','cur','settings','wallpaper'];
 $('#gear').onclick = () => {
   dialog('Nastavení', [{ name: 'name', label: 'Tvoje jméno (pro pozdrav)', value: state.settings.name }], {
     onSave: v => { state.settings.name = v.name.trim(); state.settings.lock = !!v.lock; save('settings'); tick(); },
     extra: `<label class="row"><span><input type="checkbox" name="lock" ${state.settings.lock ? 'checked' : ''}> Zamykat při návratu (po 30 s)</span></label>
-    <label>Tapeta, podle které se nastaví barvy<input type="file" accept="image/*" id="wpFile"></label>
-    <button type="button" class="btn ghost" id="wpReset">Výchozí vzhled</button>
-    <button type="button" class="btn ghost" id="export">Zálohovat data</button>
+    <div class="section">Přizpůsobení</div>
+    <div class="tiles">
+      <button type="button" class="glass tile" id="toApps"><span class="round">${svg(PENCIL)}</span>Upravit aplikace</button>
+      <button type="button" class="glass tile" id="toCrypto"><span class="round">${svg(COINS)}</span>Crypto mince</button>
+      <button type="button" class="glass tile" id="wpReset"><span class="round">${svg(PICTURE)}</span>Výchozí pozadí</button>
+    </div>
+    <div class="section">Tapeta</div>
+    <label class="drop">${svg(PICTURE)}<span id="wpText">Vyber tapetu z telefonu</span><input type="file" accept="image/*" id="wpFile"></label>
+    <div class="section">Záloha</div>
+    <button type="button" class="btn" id="export">Zálohovat data</button>
     <label>Obnovit ze zálohy<input type="file" accept="application/json,.json" id="importFile"></label>`
   });
-  $('#wpFile').onchange = e => e.target.files[0] && themeFromImage(e.target.files[0]).catch(() => alert('Obrázek nejde načíst.'));
-  $('#wpReset').onclick = () => { localStorage.removeItem('ln_wallpaper'); localStorage.removeItem('ln_theme'); applyTheme(); };
+  $('#toApps').onclick = () => { $('#dlg').close(); goTo(1); };
+  $('#toCrypto').onclick = () => { $('#dlg').close(); goTo(5); };
+  $('#wpFile').onchange = e => e.target.files[0] && setWallpaper(e.target.files[0]).then(() => $('#wpText').textContent = 'Tapeta nastavena ✓').catch(() => alert('Obrázek nejde načíst.'));
+  $('#wpReset').onclick = () => { localStorage.removeItem('ln_wallpaper'); applyTheme(); };
   $('#export').onclick = () => {
     const a = document.createElement('a');
     a.href = URL.createObjectURL(new Blob([JSON.stringify(Object.fromEntries(KEYS.map(k => [k, store.get(k, null)])))], { type: 'application/json' }));
