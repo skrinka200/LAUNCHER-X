@@ -8,10 +8,6 @@ const store = {
   set(k, v) { try { localStorage.setItem('ln_' + k, JSON.stringify(v)); return true; } catch { alert('Úložiště je plné.'); return false; } }
 };
 const state = {
-  apps: store.get('apps', [
-    ['📞','Telefon','tel:'],['✉️','SMS','sms:'],['📧','E-mail','mailto:'],['🗺️','Mapy','https://maps.google.com'],
-    ['▶️','YouTube','https://youtube.com'],['💬','WhatsApp','https://wa.me/'],['🎵','Spotify','https://open.spotify.com'],['🔎','Google','https://google.com']
-  ].map(([icon, name, url]) => ({ id: uid(), icon, name, url }))),
   events: store.get('events', []),
   notes: store.get('notes', []),
   notifs: store.get('notifs', []),
@@ -25,18 +21,7 @@ const save = k => store.set(k, state[k]);
 const ymd = d => `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
 
 const svg = d => `<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`;
-// Výchozí emoji se kreslí jako čárové ikony, vlastní emoji se zobrazí černobíle.
-const ICONS = {
-  '📞': 'M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A15 15 0 0 1 3 6a2 2 0 0 1 2-2',
-  '✉️': 'M4 5h16v11H9l-5 4V5M8 9h8M8 12h5',
-  '📧': 'M3 6h18v12H3zM3 7l9 7 9-7',
-  '🗺️': 'M12 21s7-6 7-11a7 7 0 0 0-14 0c0 5 7 11 7 11M12 12a2 2 0 1 0 0-4 2 2 0 0 0 0 4',
-  '▶️': 'M3 5h18v14H3zM10 9l5 3-5 3z',
-  '💬': 'M21 12a9 9 0 0 1-13 8l-5 1 1.5-4.5A9 9 0 1 1 21 12',
-  '🎵': 'M9 18V5l11-2v13M9 18a3 3 0 1 1-6 0 3 3 0 0 1 6 0M20 16a3 3 0 1 1-6 0 3 3 0 0 1 6 0',
-  '🔎': 'M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14M16 16l5 5'
-};
-const PENCIL = 'M4 20l1-4L16 5l3 3L8 19l-4 1M14 7l3 3';
+const GRID = 'M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z';
 const PICTURE = 'M4 4h16v16H4zM4 17l5-5 4 4 3-3 4 4M9 9h.01';
 const COINS = 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18M9 8h4a2 2 0 0 1 0 4H9h5a2 2 0 0 1 0 4H9V8M11 6v2M11 16v2';
 
@@ -68,6 +53,7 @@ function tick() {
 const lock = $('#lock');
 let startY = null, dy = 0, hiddenAt = 0;
 function setLocked(on) {
+  if (on && typeof closeApp === 'function') closeApp();
   lock.classList.add('anim');
   lock.classList.toggle('gone', on === false);
   lock.style.transform = '';
@@ -119,51 +105,6 @@ const markDot = () => {
   $$('#dots button').forEach((b, j) => b.classList.toggle('on', i === j));
 };
 pages.addEventListener('scroll', markDot, { passive: true });
-
-/* ---------- aplikace ---------- */
-const safeUrl = u => /^\s*(javascript|data|vbscript):/i.test(u) ? '' : /^[a-z][a-z0-9+.-]*:|^\.{0,2}\//i.test(u) ? u.trim() : 'https://' + u.trim();
-function editApp(a) {
-  dialog(a ? 'Upravit aplikaci' : 'Nová aplikace', [
-    { name: 'name', label: 'Název', value: a?.name, required: true },
-    { name: 'url', label: 'Adresa (web nebo odkaz jako tel:, mailto:)', value: a?.url, required: true },
-    { name: 'icon', label: 'Ikona (emoji)', value: a?.icon || '⭐' }
-  ], {
-    onSave: v => {
-      v.url = safeUrl(v.url);
-      if (!v.url) return alert('Tento typ adresy nejde použít.');
-      a ? Object.assign(a, v) : state.apps.push({ id: uid(), ...v });
-      save('apps'); renderApps();
-    },
-    onDelete: a && (() => { state.apps = state.apps.filter(x => x !== a); save('apps'); renderApps(); })
-  });
-}
-function appButton(a) {
-  const b = document.createElement('button');
-  b.className = 'app';
-  b.innerHTML = `<i>${ICONS[a.icon] ? svg(ICONS[a.icon]) : `<b>${esc(a.icon)}</b>`}</i><span>${esc(a.name)}</span>`;
-  let timer, long = false, x = 0, y = 0;
-  const cancel = () => clearTimeout(timer);
-  b.onpointerdown = e => { long = false; x = e.clientX; y = e.clientY; timer = setTimeout(() => { long = true; editApp(a); }, 550); };
-  b.onpointermove = e => { if (Math.hypot(e.clientX - x, e.clientY - y) > 10) cancel(); };
-  b.onpointerup = b.onpointercancel = cancel;
-  b.oncontextmenu = e => { e.preventDefault(); cancel(); if (!long) { long = true; editApp(a); } };
-  b.onclick = () => {
-    if (long) return;
-    const url = safeUrl(a.url);
-    /^https?:/i.test(url) ? window.open(url, '_blank', 'noopener') : location.href = url;
-  };
-  return b;
-}
-function renderApps() {
-  $('#apps').replaceChildren(...state.apps.map(appButton));
-  $('#dock').replaceChildren(...state.apps.slice(0, 4).map(appButton));
-}
-$('#addApp').onclick = () => editApp();
-$('#search').onsubmit = e => {
-  e.preventDefault();
-  const q = e.target.querySelector('input').value.trim();
-  if (q) window.open('https://www.google.com/search?q=' + encodeURIComponent(q), '_blank', 'noopener');
-};
 
 /* ---------- kalendář ---------- */
 let month = new Date(); month.setDate(1);
@@ -342,14 +283,14 @@ async function setWallpaper(file) {
 }
 
 /* ---------- nastavení ---------- */
-const KEYS = ['apps','events','notes','notifs','coins','alerts','cur','settings','wallpaper'];
+const KEYS = ['contacts','todo','place','events','notes','notifs','coins','alerts','cur','settings','wallpaper'];
 $('#gear').onclick = () => {
   dialog('Nastavení', [{ name: 'name', label: 'Tvoje jméno (pro pozdrav)', value: state.settings.name }], {
     onSave: v => { state.settings.name = v.name.trim(); state.settings.lock = !!v.lock; save('settings'); tick(); },
     extra: `<label class="row"><span><input type="checkbox" name="lock" ${state.settings.lock ? 'checked' : ''}> Zamykat při návratu (po 30 s)</span></label>
     <div class="section">Přizpůsobení</div>
     <div class="tiles">
-      <button type="button" class="glass tile" id="toApps"><span class="round">${svg(PENCIL)}</span>Upravit aplikace</button>
+      <button type="button" class="glass tile" id="toApps"><span class="round">${svg(GRID)}</span>Aplikace</button>
       <button type="button" class="glass tile" id="toCrypto"><span class="round">${svg(COINS)}</span>Crypto mince</button>
       <button type="button" class="glass tile" id="wpReset"><span class="round">${svg(PICTURE)}</span>Výchozí pozadí</button>
     </div>
@@ -371,7 +312,7 @@ $('#gear').onclick = () => {
   $('#importFile').onchange = async e => {
     try {
       const d = JSON.parse(await e.target.files[0].text());
-      if (!Array.isArray(d.apps)) throw 0;
+      if (!Array.isArray(d.events)) throw 0;
       if (!confirm('Přepsat současná data zálohou?')) return;
       KEYS.forEach(k => d[k] != null && store.set(k, d[k]));
       location.reload();
@@ -380,7 +321,7 @@ $('#gear').onclick = () => {
 };
 
 /* ---------- start ---------- */
-applyTheme(); renderApps(); renderCalendar(); renderNotes(); renderNotifs(); renderCoins(); markDot();
+applyTheme(); renderCalendar(); renderNotes(); renderNotifs(); renderCoins(); markDot();
 setLocked(true); tick(); loadMarket();
 setInterval(tick, 5000);
 setInterval(() => !document.hidden && loadMarket(), 90000);
